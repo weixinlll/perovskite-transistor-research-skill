@@ -6,6 +6,7 @@
 - 合法全文获取与 PDF 核验
 - 人工重译、结构化解析和原版+中文 PDF 文献库
 - 本地 MLIP/DFT 原子模拟
+- 缺陷形成能、离子迁移 NEB、MLIP 验证与 MD 分析
 - 实验设计、数据规范和论文写作
 - AI 辅助的材料设计、工艺优化和表征分析
 
@@ -18,13 +19,16 @@ skills/perovskite-transistor-research/
 │  ├─ literature-workflow.md
 │  ├─ translation-and-pdf.md
 │  ├─ simulation-workflow.md
+│  ├─ defect-neb-workflow.md
+│  ├─ mlip-validation-and-md.md
 │  ├─ research-strategy.md
 │  ├─ data-and-writing.md
 │  └─ local-profile.example.md
 ├─ scripts/
 │  ├─ search_public.py
 │  ├─ trend_scan.py
-│  └─ verify_pdf.py
+│  ├─ verify_pdf.py
+│  └─ defect_screen.py
 └─ assets/
    ├─ paper-summary-template.md
    ├─ experiment-log-template.md
@@ -77,6 +81,7 @@ skills/perovskite-transistor-research/
 python scripts/search_public.py --query "tin perovskite transistor" --query "perovskite neuromorphic" --wide
 python scripts/trend_scan.py --query "perovskite transistor" --query "perovskite memristor" --from-year 2025 --to-year 2026
 python scripts/verify_pdf.py paper.pdf --doi 10.1038/example
+python scripts/defect_screen.py --backend mattersim --model-path <model.pth> --structure CsSnI3.cif --outdir vacancy-screen --supercell 2,1,2 --sites 3
 ```
 
 ## 原则
@@ -90,3 +95,5 @@ python scripts/verify_pdf.py paper.pdf --doi 10.1038/example
 ## 说明
 
 趋势脚本基于 OpenAlex 标题检索，数量只用于量级判断，不替代 Web of Science/Scopus 的系统综述。2026 年数据可能存在索引滞后。
+
+缺陷/NEB 与 MD/MLIP 验证的方法框架参考 [MatClaw](https://github.com/DingyangLyu/MatClaw)（Apache-2.0），并针对锡基钙钛矿和本机环境改写；未直接复制其示例数值或未验证脚本。
