@@ -24,7 +24,7 @@ description: 锡基/金属卤化物钙钛矿晶体管的个人科研工作流：
 2. **文献检索**：按 [文献检索与获取](references/literature-workflow.md) 执行；可运行 `scripts/search_public.py`。
 3. **翻译与解析**：按 [人工重译、解析与 PDF](references/translation-and-pdf.md) 执行；不要直接把机器译文当最终稿。
 4. **原子模拟**：按 [本地模拟与计算核验](references/simulation-workflow.md) 执行；涉及缺陷、离子迁移和 NEB 时补读 [缺陷与 NEB 工作流](references/defect-neb-workflow.md)，涉及 MD 和模型验证时补读 [MLIP 验证与 MD](references/mlip-validation-and-md.md)。先读本地 profile 和 benchmark 记录。
-5. **实验与写作**：按 [实验数据与论文清单](references/data-and-writing.md) 执行；使用 `assets/` 模板。需要立即可执行的方案时，直接采用 [最佳科研工作流](references/best-research-workflow.md)。
+5. **实验与写作**：按 [实验数据与论文清单](references/data-and-writing.md) 执行；使用 `assets/` 模板。需要立即可执行的方案时，直接采用 [最佳科研工作流](references/best-research-workflow.md)；需要最少亲手实验的自动化版本时，采用 [自动化科研蓝图](references/automated-research-blueprint.md)。
 
 ## 不可突破的规则
 

@@ -24,6 +24,7 @@ skills/perovskite-transistor-research/
 │  ├─ research-strategy.md
 │  ├─ data-and-writing.md
 │  ├─ best-research-workflow.md
+│  ├─ automated-research-blueprint.md
 │  └─ local-profile.example.md
 ├─ scripts/
 │  ├─ search_public.py
