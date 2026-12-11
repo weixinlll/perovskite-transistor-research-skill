@@ -1,0 +1,27 @@
+# Local configuration
+**/local-profile.md
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Research outputs
+*.pdf
+*.extxyz
+*.db
+*.sqlite
+*.csv
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Secrets
+.env
+credentials.json
+*.pem
+*.key
