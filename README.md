@@ -30,7 +30,8 @@ skills/perovskite-transistor-research/
 │  ├─ search_public.py
 │  ├─ trend_scan.py
 │  ├─ verify_pdf.py
-│  └─ defect_screen.py
+│  ├─ defect_screen.py
+│  └─ lab_mvp.py
 └─ assets/
    ├─ paper-summary-template.md
    ├─ experiment-log-template.md
@@ -84,6 +85,10 @@ python scripts/search_public.py --query "tin perovskite transistor" --query "per
 python scripts/trend_scan.py --query "perovskite transistor" --query "perovskite memristor" --from-year 2025 --to-year 2026
 python scripts/verify_pdf.py paper.pdf --doi 10.1038/example
 python scripts/defect_screen.py --backend mattersim --model-path <model.pth> --structure CsSnI3.cif --outdir vacancy-screen --supercell 2,1,2 --sites 3
+python scripts/lab_mvp.py init --root lab-mvp-demo
+python scripts/lab_mvp.py simulate --root lab-mvp-demo --batches 2
+python scripts/lab_mvp.py ingest --root lab-mvp-demo
+python scripts/lab_mvp.py analyze --root lab-mvp-demo --unblind
 ```
 
 ## 原则
@@ -93,6 +98,18 @@ python scripts/defect_screen.py --backend mattersim --model-path <model.pth> --s
 - 不保存密码、验证码或浏览器会话。
 - 机器翻译必须对照原版复核。
 - MLIP 用于筛选，发表级结论回到 DFT。
+
+## 实验室 MVP
+
+`lab_mvp.py` 已用 2 批合成数据端到端跑通：32 器件、64 个原始文件、63 个通过 QC、1 个故意坏文件进入隔离区；基底级分析恢复处理效应约 5.13 V，决策为 `candidate`。
+
+真实数据需要替换 `raw/*.csv`，每行至少包含：
+
+```text
+run_id, device_id, phase, sweep, vg_V, id_A, protocol_id, instrument_id, timestamp
+```
+
+`sweep` 使用 `forward/reverse`，`phase` 使用 `pre/post`。依赖：Python、NumPy、pandas、SciPy；Matplotlib 可选。
 
 ## 说明
 
