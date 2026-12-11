@@ -23,6 +23,7 @@ skills/perovskite-transistor-research/
 │  ├─ mlip-validation-and-md.md
 │  ├─ research-strategy.md
 │  ├─ data-and-writing.md
+│  ├─ best-research-workflow.md
 │  └─ local-profile.example.md
 ├─ scripts/
 │  ├─ search_public.py
