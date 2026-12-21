@@ -1,6 +1,6 @@
 ---
 name: perovskite-transistor-research
-description: 锡基/金属卤化物钙钛矿晶体管的个人科研工作流：文献扩散检索与趋势分析、合法全文获取、人工重译与结构化解析、原版+中文 PDF 文献库、本地原子模拟、实验设计与论文写作。适用于该方向的选题、复现、数据核验和成果交付。
+description: 锡基与金属卤化物钙钛矿 FET/TFT 的中文科研工作流。用于文献检索与核验、双语文献库、原子模拟、器件输运与迁移率反向设计、接触电阻、迟滞和稳定性分析、实验设计、数据复现与论文写作。
 ---
 
 # 锡基钙钛矿晶体管研究工作流
@@ -20,11 +20,14 @@ description: 锡基/金属卤化物钙钛矿晶体管的个人科研工作流：
 
 ## 工作流选择
 
+先看本地项目已有哪些原始数据、补充材料和协议，写清本次要改变的决策及主指标。按下面的入口按需读取。已有实测数据优先用来检验模型。需要设计器件时，先复现同一测量条件下的基准，再改一个变量，最后给出最能推翻假设的实验。
+
 1. **选题与趋势**：先读 [研究策略与方向判断](references/research-strategy.md)，再用 `scripts/trend_scan.py` 做题名/主题计量，最后读种子论文正文。
 2. **文献检索**：按 [文献检索与获取](references/literature-workflow.md) 执行；可运行 `scripts/search_public.py`。
 3. **翻译与解析**：按 [人工重译、解析与 PDF](references/translation-and-pdf.md) 执行；不要直接把机器译文当最终稿。
 4. **原子模拟**：按 [本地模拟与计算核验](references/simulation-workflow.md) 执行；涉及缺陷、离子迁移和 NEB 时补读 [缺陷与 NEB 工作流](references/defect-neb-workflow.md)，涉及 MD 和模型验证时补读 [MLIP 验证与 MD](references/mlip-validation-and-md.md)。先读本地 profile 和 benchmark 记录。
-5. **实验与写作**：按 [实验数据与论文清单](references/data-and-writing.md) 执行；使用 `assets/` 模板。需要立即可执行的方案时，直接采用 [最佳科研工作流](references/best-research-workflow.md)；需要最少亲手实验的自动化版本时，采用 [自动化科研蓝图](references/automated-research-blueprint.md)。
+5. **器件性能与反向设计**：按 [器件输运与提取](references/device-transport.md) 校准、留出检验、反求尺寸或接触条件，并复算线性区和饱和区指标。区分目标、拟合参数、模型外推和实测。
+6. **实验与写作**：按 [实验数据与论文清单](references/data-and-writing.md) 执行，使用 `assets/` 模板。研究空位和偏压漂移时参考 [稳定性案例](references/best-research-workflow.md)，批量回放数据时按 [自动化蓝图](references/automated-research-blueprint.md) 修改试验方案。稿件每项核心结论链接至原文图表或可重新执行的脚本与数据列。
 
 ## 不可突破的规则
 

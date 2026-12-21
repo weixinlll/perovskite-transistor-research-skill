@@ -6,6 +6,7 @@
 - 合法全文获取与 PDF 核验
 - 人工重译、结构化解析和原版+中文 PDF 文献库
 - 本地 MLIP/DFT 原子模拟
+- p 型 TFT 接触压降、饱和区判别、迁移率反向设计及敏感性分析
 - 缺陷形成能、离子迁移 NEB、MLIP 验证与 MD 分析
 - 实验设计、数据规范和论文写作
 - AI 辅助的材料设计、工艺优化和表征分析
@@ -13,12 +14,14 @@
 ## 仓库结构
 
 ```text
+skills/local-atomistic-simulation/    # 可选，独立使用或与主技能并列安装
 skills/perovskite-transistor-research/
 ├─ SKILL.md
 ├─ references/
 │  ├─ literature-workflow.md
 │  ├─ translation-and-pdf.md
 │  ├─ simulation-workflow.md
+│  ├─ device-transport.md
 │  ├─ defect-neb-workflow.md
 │  ├─ mlip-validation-and-md.md
 │  ├─ research-strategy.md
@@ -31,6 +34,7 @@ skills/perovskite-transistor-research/
 │  ├─ trend_scan.py
 │  ├─ verify_pdf.py
 │  ├─ defect_screen.py
+│  ├─ fet_transport.py
 │  └─ lab_mvp.py
 └─ assets/
    ├─ paper-summary-template.md
@@ -66,6 +70,8 @@ skills/perovskite-transistor-research/
 
 ## 使用示例
 
+从 [器件建模](skills/perovskite-transistor-research/references/device-transport.md) 开始做迁移率设计。从 [原子模拟](skills/local-atomistic-simulation/SKILL.md) 开始做空位、同帧复核与 NEB 分析。原子分支参考 [AtomisticSkills](https://github.com/learningmatter-mit/AtomisticSkills/tree/5a870a583c179d9b9ee843e7cbde116a6110b4c7/skills) 的任务拆分和路径检查方法。按需配置外部环境与模型权重。
+
 ```text
 /perovskite-transistor-research 检索近两年锡基钙钛矿神经形态晶体管，判断值得做的方向
 ```
@@ -80,11 +86,14 @@ skills/perovskite-transistor-research/
 
 ## 脚本
 
+在 `skills/perovskite-transistor-research` 目录执行。器件示例只需 NumPy。空位脚本依赖 ASE、spglib ≥ 2.5 和相应势函数，输入需已消除部分占位，`--sites` 限制不等价位点数量。默认报告已收敛位点的相对能量，指定同一能量参考的 `--chemical-potential` 后才估算中性形成能。
+
 ```bash
 python scripts/search_public.py --query "tin perovskite transistor" --query "perovskite neuromorphic" --wide
 python scripts/trend_scan.py --query "perovskite transistor" --query "perovskite memristor" --from-year 2025 --to-year 2026
 python scripts/verify_pdf.py paper.pdf --doi 10.1038/example
-python scripts/defect_screen.py --backend mattersim --model-path <model.pth> --structure CsSnI3.cif --outdir vacancy-screen --supercell 2,1,2 --sites 3
+python scripts/defect_screen.py --backend mattersim --model-path model.pth --structure ordered.extxyz --outdir vacancy-screen --supercell 2,1,2 --sites 3
+python scripts/fet_transport.py --width 1000 --length 100 --ci 10 --mu 80 --threshold 2 --pair 120 --output demo-p
 python scripts/lab_mvp.py init --root lab-mvp-demo
 python scripts/lab_mvp.py simulate --root lab-mvp-demo --batches 2
 python scripts/lab_mvp.py ingest --root lab-mvp-demo
@@ -110,6 +119,8 @@ run_id, device_id, phase, sweep, vg_V, id_A, protocol_id, instrument_id, timesta
 ```
 
 `sweep` 使用 `forward/reverse`，`phase` 使用 `pre/post`。依赖：Python、NumPy、pandas、SciPy；Matplotlib 可选。
+
+在新实验目录运行 init 一次。对于 p 型实测数据，在 protocol.json 中设置 `"polarity": "p", "fit_gate_axis_V": [5, 40], "on_gate_axis_V": 40, "primary_endpoint": "abs_delta_vth_V"`，窗口和导通门槛使用 −VGS，输出带符号的阈值电压。每段扫描按采集顺序严格单调，每个器件每个阶段对应一个文件，文件名作为入库 ID。重复导入同名文件会更新指标。默认合成演示使用 n 型及带符号的漂移。
 
 ## 说明
 

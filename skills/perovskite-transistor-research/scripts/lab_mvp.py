@@ -164,7 +164,9 @@ def simulate(root, batches=2, seed=42):
                         frames = []
                         for sweep, shift in (("forward", -hysteresis / 2), ("reverse", hysteresis / 2)):
                             ids = synthetic_curve(vg, vth + shift, beta, off, rng, noise=2e-12)
-                            for x, y in zip(vg, ids):
+                            if sweep == "reverse":
+                                ids = ids[::-1]
+                            for x, y in zip(vg if sweep == "forward" else vg[::-1], ids):
                                 frames.append({"run_id": run_id, "device_id": device_id, "phase": phase, "sweep": sweep, "vg_V": x, "id_A": y, "protocol_id": protocol["protocol_id"], "instrument_id": "SYNTHETIC", "timestamp": now()})
                         pd.DataFrame(frames).to_csv(root / "raw" / f"{run_id}.csv", index=False)
     # One intentionally malformed no-stress file to exercise quarantine/QC without blocking the main stress analysis.
@@ -181,23 +183,35 @@ def extract_metrics(path, protocol):
     missing = required - set(df.columns)
     if missing:
         raise ValueError(f"missing_columns:{','.join(sorted(missing))}")
-    if df["run_id"].nunique() != 1:
-        raise ValueError("run_id_not_unique")
+    for col in ("run_id", "device_id", "phase", "protocol_id"):
+        if df[col].isna().any() or df[col].nunique() != 1:
+            raise ValueError(f"{col}_not_unique")
+    if str(df["protocol_id"].iloc[0]) != str(protocol["protocol_id"]):
+        raise ValueError("protocol_mismatch")
+    if df["phase"].iloc[0] not in ("pre", "post") or set(df["sweep"]) != {"forward", "reverse"}:
+        raise ValueError("unknown_phase_or_sweep")
     if len(df) < protocol["qc"]["min_points"]:
         raise ValueError("too_few_points")
     if not np.isfinite(df[["vg_V", "id_A"]].to_numpy()).all():
         raise ValueError("non_finite_values")
+    polarity = protocol.get("polarity", "n")
+    if polarity not in ("p", "n"):
+        raise ValueError("unknown_polarity")
+    sign = -1 if polarity == "p" else 1
+    low, high = protocol.get("fit_gate_axis_V", [20, 50])
     result = {}
     r2s = []
     for sweep in ("forward", "reverse"):
-        part = df[df["sweep"] == sweep].sort_values("vg_V")
+        part = df[df["sweep"] == sweep]
         if len(part) < 20:
             raise ValueError(f"too_few_{sweep}_points")
-        vg = part["vg_V"].to_numpy()
+        vg = sign * part["vg_V"].to_numpy()
         ids = part["id_A"].to_numpy()
-        if not np.all(np.diff(vg) > 0):
+        if polarity == "p":
+            ids = np.abs(ids)
+        if not (np.all(np.diff(vg) > 0) or np.all(np.diff(vg) < 0)):
             raise ValueError(f"vg_not_monotonic_{sweep}")
-        fit_mask = (vg >= 20.0) & (vg <= 50.0) & (ids > 0)
+        fit_mask = (vg >= low) & (vg <= high) & (ids > 0)
         if fit_mask.sum() < 10:
             raise ValueError("insufficient_fit_window")
         x = vg[fit_mask]
@@ -209,13 +223,15 @@ def extract_metrics(path, protocol):
         ss_res = float(np.sum((y - pred) ** 2))
         ss_tot = float(np.sum((y - y.mean()) ** 2))
         r2 = 1.0 - ss_res / ss_tot if ss_tot > 0 else 0.0
-        vth = -intercept / slope
+        vth = sign * (-intercept / slope)
         result[f"vth_{sweep}_V"] = float(vth)
         r2s.append(r2)
-    on_mask = df["vg_V"] >= 50.0
+    on_mask = sign * df["vg_V"] >= protocol.get("on_gate_axis_V", high)
+    if not on_mask.any():
+        raise ValueError("missing_on_state")
     result["vth_mean_V"] = float(np.mean([result["vth_forward_V"], result["vth_reverse_V"]]))
     result["hysteresis_V"] = float(abs(result["vth_reverse_V"] - result["vth_forward_V"]))
-    result["on_current_A"] = float(df.loc[on_mask, "id_A"].median())
+    result["on_current_A"] = float(df.loc[on_mask, "id_A"].abs().median())
     result["fit_r2"] = float(np.mean(r2s))
     if result["fit_r2"] < protocol["qc"]["min_fit_r2"]:
         raise ValueError(f"low_fit_r2:{result['fit_r2']:.3f}")
@@ -237,6 +253,7 @@ def ingest(root):
         run_id = path.stem
         raw = path.read_bytes()
         sha = hashlib.sha256(raw).hexdigest()
+        con.execute("DELETE FROM metrics WHERE run_id=?", (run_id,))
         try:
             metrics = extract_metrics(path, protocol)
             device_id = metrics.pop("device_id", None) or pd.read_csv(path, nrows=1).iloc[0]["device_id"]
@@ -308,10 +325,16 @@ def analyze(root, unblind=False):
     if df.empty:
         raise ValueError("no_metrics")
     stress = df[df["stress_type"] == "stress"].copy()
-    pivot = stress.pivot_table(index=["batch_id", "substrate_id", "blind_code", "device_id"], columns="phase", values=["vth_mean_V", "on_current_A"], aggfunc="first")
+    if stress.duplicated(["device_id", "phase"]).any():
+        raise ValueError("ambiguous_device_phase")
+    pivot = stress.pivot(index=["batch_id", "substrate_id", "blind_code", "device_id"], columns="phase", values=["vth_mean_V", "on_current_A"]).dropna()
     pivot.columns = [f"{a}_{b}" for a, b in pivot.columns]
     pivot = pivot.reset_index()
     pivot["delta_vth_V"] = pivot["vth_mean_V_post"] - pivot["vth_mean_V_pre"]
+    if protocol["primary_endpoint"] == "abs_delta_vth_V":
+        pivot["delta_vth_V"] = pivot["delta_vth_V"].abs()
+    elif protocol["primary_endpoint"] != "delta_vth_V":
+        raise ValueError("unsupported_endpoint")
     pivot["on_current_retention"] = pivot["on_current_A_post"] / pivot["on_current_A_pre"]
     substrate = pivot.groupby(["batch_id", "substrate_id", "blind_code"], as_index=False).agg(
         delta_vth_V=("delta_vth_V", "mean"),
@@ -351,6 +374,7 @@ def analyze(root, unblind=False):
         reason = "Evidence does not meet candidate or clear-stop criteria."
     payload = {
         "decision_id": f"DEC-{protocol['protocol_id']}-{len(batch_effect_values)}B",
+        "primary_endpoint": protocol["primary_endpoint"],
         "protocol_id": protocol["protocol_id"],
         "decision": decision,
         "reason": reason,
