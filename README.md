@@ -1,5 +1,7 @@
 # Perovskite Transistor Research Skill
 
+![p 型 TFT 器件结构与电压预算示意](docs/images/structure.svg)
+
 一个面向**锡基/金属卤化物钙钛矿晶体管研究**的个人科研工作流技能，覆盖：
 
 - 文献扩散检索与趋势计量
@@ -10,6 +12,20 @@
 - 缺陷形成能、离子迁移 NEB、MLIP 验证与 MD 分析
 - 实验设计、数据规范和论文写作
 - AI 辅助的材料设计、工艺优化和表征分析
+
+## 工作流总览
+
+```mermaid
+flowchart LR
+    A[文献检索] --> B[PDF 核验]
+    B --> C[双语解析与结构化文献库]
+    C --> D[器件输运建模]
+    C --> E[原子模拟与缺陷/NEB]
+    D --> F[实验设计与数据规范]
+    E --> F
+    F --> G[QC 与可复现分析]
+    G --> H[论文写作与复核]
+```
 
 ## 仓库结构
 
@@ -83,6 +99,30 @@ skills/perovskite-transistor-research/
 ```text
 /perovskite-transistor-research 用 MatterSim 和 DPA4 交叉核对 CsSnI3 晶胞，关键结果再用 QE 校准
 ```
+
+## 示例输出
+
+### 器件建模
+
+![100 μm 基线、接触电阻减半、140 μm 与 200 μm 设计的模型曲线](docs/images/designs.svg)
+
+*基于文献参数的计算结果，不是新的实验测量。*
+
+### 文献曲线校准
+
+![文献曲线数字化点、模型拟合与留出点](docs/images/calibration.svg)
+
+*原始测量数据来自 Jeong et al., Science Advances 12, eaeh2062 (2026), DOI: 10.1126/sciadv.aeh2062。*
+
+### 迁移率提取方法
+
+![固定窗口、端点法与线性方法的迁移率提取](docs/images/profiles.svg)
+
+### 动态场景
+
+![扫描速率迟滞与恒定偏压保持率的设定情景](docs/images/dynamics.svg)
+
+*右侧为配置的数值情景，不是实测寿命或稳定性结果。*
 
 ## 脚本
 
